@@ -1,0 +1,11 @@
+.git/
+.env
+__pycache__/
+*.pyc
+venv/
+.venv/
+output/*
+!output/.gitkeep
+tests/
+n8n/
+.idea/

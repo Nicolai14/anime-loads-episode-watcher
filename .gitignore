@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Laufzeitdaten: Watchlist und gemerkter Stand
+output/*
+!output/.gitkeep
+
+.idea/
+.vscode/
+.DS_Store

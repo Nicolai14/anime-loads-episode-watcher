@@ -1,0 +1,132 @@
+{
+  "name": "Anime Episode Monitor (taeglich)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "b1000000-0000-4000-8000-000000000001",
+      "name": "Taeglich 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [-260, 0]
+    },
+    {
+      "parameters": {
+        "url": "http://anime-monitor:8099/check-all",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "only_new",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "id": "b1000000-0000-4000-8000-000000000002",
+      "name": "Watchlist pruefen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-40, 0],
+      "notes": "Prueft alle Animes aus der Watchlist in einem Request. Timeout hoch: pro Anime ~10-20s, weil ein echter Browser die Seite laedt."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-has-new",
+              "leftValue": "={{ $json.new }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "b1000000-0000-4000-8000-000000000003",
+      "name": "Neue Episoden?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [180, 0]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "new_episodes",
+        "options": {}
+      },
+      "id": "b1000000-0000-4000-8000-000000000004",
+      "name": "Pro Episode ein Item",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [400, -100]
+    },
+    {
+      "parameters": {
+        "chatId": "DEINE_CHAT_ID",
+        "text": "=🎬 {{ $json.title }} - Episode {{ $json.episode }}\n{{ $json.episode_title }}\n\nRelease: {{ $json.release }}{{ $json.group ? ' (' + $json.group + ')' : '' }}\nVorher: Episode {{ $json.previous_episode }}\n\n{{ $json.url }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b1000000-0000-4000-8000-000000000005",
+      "name": "Telegram Nachricht",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [620, -100],
+      "notes": "Credential deines bestehenden Bots auswaehlen und chatId eintragen. Fertiger Text steht auch in {{ $json.text }}."
+    },
+    {
+      "parameters": {},
+      "id": "b1000000-0000-4000-8000-000000000006",
+      "name": "Nichts Neues",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [400, 100]
+    }
+  ],
+  "connections": {
+    "Taeglich 08:00": {
+      "main": [[{ "node": "Watchlist pruefen", "type": "main", "index": 0 }]]
+    },
+    "Watchlist pruefen": {
+      "main": [[{ "node": "Neue Episoden?", "type": "main", "index": 0 }]]
+    },
+    "Neue Episoden?": {
+      "main": [
+        [{ "node": "Pro Episode ein Item", "type": "main", "index": 0 }],
+        [{ "node": "Nichts Neues", "type": "main", "index": 0 }]
+      ]
+    },
+    "Pro Episode ein Item": {
+      "main": [[{ "node": "Telegram Nachricht", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

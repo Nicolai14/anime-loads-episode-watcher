@@ -1,0 +1,19 @@
+services:
+  anime-monitor:
+    build: .
+    container_name: anime-monitor
+    ports:
+      - "${MONITOR_PORT:-8099}:8099"
+    volumes:
+      # watchlist.json und monitor_state.json liegen hier
+      - ./output:/app/output
+    environment:
+      - WATCHLIST_PATH=${WATCHLIST_PATH:-/app/output/watchlist.json}
+      - STATE_PATH=${STATE_PATH:-/app/output/monitor_state.json}
+      - MONITOR_TOKEN=${MONITOR_TOKEN:-}
+      - PAGE_TIMEOUT=${PAGE_TIMEOUT:-120000}
+      - FETCH_ATTEMPTS=${FETCH_ATTEMPTS:-3}
+      - RETRY_DELAY=${RETRY_DELAY:-3}
+      - REQUEST_DELAY=${REQUEST_DELAY:-2}
+      - BASE_URL=${BASE_URL:-https://www.anime-loads.org}
+    restart: unless-stopped
